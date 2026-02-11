@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>PROYECTO NUMÉRICAMENTE CREATIVOS</title>
+    
+    <style>
+        :root {
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --bg-lv1: #D4FC79; 
+            --bg-lv2: #0F2027;
+            --bg-lv3: #240b36;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        /* --- Pantallas --- */
+        .screen {
+            display: none;
+            flex: 1;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .active { display: flex; }
+
+        /* --- Home Estilo Islas --- */
+        #menu-principal {
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .title-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 1.8rem;
+            text-shadow: 2px 4px 6px rgba(0,0,0,0.2);
+            margin: 0;
+        }
+
+        .islas-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .isla {
+            width: 90%;
+            max-width: 350px;
+            padding: 25px;
+            border-radius: 20px;
+            border: 3px solid white;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .isla:active { transform: scale(0.95); }
+        .isla.bloqueada { background: #95a5a6 !important; opacity: 0.8; }
+
+        .lv1-btn { background: #2ecc71; }
+        .lv2-btn { background: #3498db; }
+        .lv3-btn { background: #9b59b6; }
+
+        /* --- Interfaz Juego --- */
+        .header-juego {
+            position: absolute;
+            top: 40px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-weight: bold;
+        }
+
+        .game-card {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        #number-to-write {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin: 20px 0;
+            line-height: 1.4;
+            min-height: 80px;
+        }
+
+        input {
+            width: 90%;
+            padding: 15px;
+            font-size: 2rem;
+            border-radius: 15px;
+            border: 3px solid #eee;
+            text-align: center;
+            margin-bottom: 20px;
+            -webkit-appearance: none;
+        }
+
+        .btn-check {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #d35400;
+        }
+
+        .btn-check:active { transform: translateY(3px); box-shadow: none; }
+
+        /* Modal Logro */
+        #modal-insignia {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            color: white;
+        }
+
+        .badge-img { font-size: 100px; margin-bottom: 20px; animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="screen-menu" class="screen active">
+        <div class="title-container">
+            <h1>NUMÉRICAMENTE<br>CREATIVOS</h1>
+            <p style="color: white; opacity: 0.9;">¡Elige un mundo!</p>
+        </div>
+        
+        <div class="islas-container">
+            <div class="isla lv1-btn" onclick="iniciar(1)">
+                🦖 ISLA DINO <br><small>Hasta 9.999</small>
+            </div>
+            <div id="isla-2" class="isla lv2-btn bloqueada" onclick="iniciar(2)">
+                🔭 DESIERTO ESTRELLA <br><small>Hasta 999.999</small>
+                <span style="float:right">🔒</span>
+            </div>
+            <div id="isla-3" class="isla lv3-btn bloqueada" onclick="iniciar(3)">
+                🤖 LAB ROBOT <br><small>Hasta 99.999.999</small>
+                <span style="float:right">🔒</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; color: white;">
+            Insignias: <span id="count-badges">0</span>/3 🏅
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="header-juego">
+            <button onclick="home()" style="background:none; border:none; font-size:2rem;">🏠</button>
+            <div id="score-txt">Aciertos: 0/5</div>
+        </div>
+
+        <div class="game-card">
+            <p id="label-mundo" style="color:#7f8c8d; font-size: 0.8rem; font-weight: bold;"></p>
+            <div id="number-to-write">Cargando reto...</div>
+            <input type="number" id="input-usuario" pattern="\d*" inputmode="numeric" placeholder="0000">
+            <br>
+            <button class="btn-check" onclick="validar()">VERIFICAR</button>
+        </div>
+    </div>
+
+    <div id="modal-insignia">
+        <div class="badge-img" id="icon-badge">⭐</div>
+        <h2 id="msg-badge">¡NIVEL COMPLETADO!</h2>
+        <p>Has ganado una insignia coleccionable.</p>
+        <button class="btn-check" onclick="cerrarModal()">CONTINUAR</button>
+    </div>
+
+    <script>
+        let nivelActual = 1;
+        let aciertos = 0;
+        let numeroObjetivo = 0;
+        let desbloqueados = 1;
+
+        const config = {
+            1: { nombre: "Mundo Dino", min: 10, max: 9999, color: "#2ecc71", badge: "🦖" },
+            2: { nombre: "Desierto Estrella", min: 10000, max: 999999, color: "#1a2a6c", badge: "🔭" },
+            3: { nombre: "Lab Robot", min: 1000000, max: 99999999, color: "#240b36", badge: "🤖" }
+        };
+
+        function iniciar(n) {
+            if(n > desbloqueados) return alert("¡Nivel bloqueado!");
+            nivelActual = n;
+            aciertos = 0;
+            document.getElementById('screen-menu').classList.remove('active');
+            document.getElementById('screen-game').classList.add('active');
+            document.getElementById('screen-game').style.background = config[n].color;
+            document.getElementById('label-mundo').innerText = config[n].nombre;
+            actualizarUI();
+            nuevoReto();
+        }
+
+        function nuevoReto() {
+            const c = config[nivelActual];
+            numeroObjetivo = Math.floor(Math.random() * (c.max - c.min + 1)) + c.min;
+            // Mostramos el número en letras (usando Intl para español)
+            document.getElementById('number-to-write').innerText = "Escribe en cifras:\n" + numeroALetras(numeroObjetivo);
+            document.getElementById('input-usuario').value = "";
+        }
+
+        function validar() {
+            const val = parseInt(document.getElementById('input-usuario').value);
+            if(val === numeroObjetivo) {
+                aciertos++;
+                if(aciertos >= 5) {
+                    ganarNivel();
+                } else {
+                    alert("¡Correcto! ✨");
+                    actualizarUI();
+                    nuevoReto();
+                }
+            } else {
+                alert("¡Ups! Inténtalo de nuevo 💡");
+            }
+        }
+
+        function ganarNivel() {
+            if(desbloqueados === nivelActual) {
+                desbloqueados++;
+                document.getElementById('count-badges').innerText = desbloqueados - 1;
+                actualizarCandados();
+            }
+            document.getElementById('icon-badge').innerText = config[nivelActual].badge;
+            document.getElementById('modal-insignia').style.display = "flex";
+        }
+
+        function actualizarCandados() {
+            if(desbloqueados >= 2) document.getElementById('isla-2').classList.remove('bloqueada');
+            if(desbloqueados >= 3) document.getElementById('isla-3').classList.remove('bloqueada');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-insignia').style.display = "none";
+            home();
+        }
+
+        function home() {
+            document.getElementById('screen-game').classList.remove('active');
+            document.getElementById('screen-menu').classList.add('active');
+        }
+
+        function actualizarUI() {
+            document.getElementById('score-txt').innerText = `Aciertos: ${aciertos}/5`;
+        }
+
+        // Función auxiliar para convertir números a palabras (Versión simplificada para el prototipo)
+        function numeroALetras(n) {
+            return n.toLocaleString('es-ES'); 
+            // Para una versión final, aquí integraríamos una librería como 'numero-a-letras.js'
+            // Por ahora, el reto es leer el formato estándar con puntos de mil.
+        }
+    </script>
+</body>
+</html>
